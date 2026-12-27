@@ -245,7 +245,7 @@ func cephAdminCmd(ctx context.Context, asokPath, command string) (string, error)
 		return "", fmt.Errorf("set deadline: %w", err)
 	}
 
-	cmd := append([]byte(fmt.Sprintf(`{"prefix": "%s"}`, command)), 0)
+	cmd := append(fmt.Appendf(nil, `{"prefix": "%s"}`, command), 0)
 	slog.Debug("ceph admin request", "socket", asokPath, "command", command)
 	if _, err := conn.Write(cmd); err != nil {
 		return "", fmt.Errorf("write command: %w", err)

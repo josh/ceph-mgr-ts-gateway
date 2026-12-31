@@ -112,7 +112,9 @@ func main() {
 			slog.Info("shutting down, draining service")
 			sdNotify("STOPPING=1")
 			drainCtx, drainCancel := context.WithTimeout(context.Background(), 10*time.Second)
-			_ = setServiceAdvertised(drainCtx, lc, *service, false)
+			if err := setServiceAdvertised(drainCtx, lc, *service, false); err != nil {
+				slog.Error("failed to drain on shutdown", "error", err)
+			}
 			drainCancel()
 			return
 		case <-ticker.C:

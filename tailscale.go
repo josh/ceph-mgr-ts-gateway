@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const defaultTailscaledSocket = "/var/run/tailscale/tailscaled.sock"
@@ -27,11 +28,14 @@ func newTSClient(socket string) *tsClient {
 		socket = defaultTailscaledSocket
 	}
 	var d net.Dialer
-	return &tsClient{http: http.Client{Transport: &http.Transport{
-		DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
-			return d.DialContext(ctx, "unix", socket)
+	return &tsClient{http: http.Client{
+		Timeout: 10 * time.Second,
+		Transport: &http.Transport{
+			DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+				return d.DialContext(ctx, "unix", socket)
+			},
 		},
-	}}}
+	}}
 }
 
 func (c *tsClient) do(ctx context.Context, method, path string, header http.Header, body any) ([]byte, http.Header, error) {
